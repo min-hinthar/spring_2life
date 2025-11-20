@@ -7,6 +7,7 @@ create table if not exists providers (
   id uuid primary key default uuid_generate_v4(),
   name text not null,
   role text not null check (role in ('Therapist', 'Psychiatrist')),
+  slug text unique,
   specialty text,
   focus text,
   accepts_new_clients boolean default true,
@@ -64,11 +65,11 @@ values
   ('1c6b3f14-cc6f-468d-8a9f-7b5c114edabc', '3d49fe79-215d-4a19-8d4c-7d4a5760d59c', 'Care Team Admin', 'admin@2life.app', '+1-555-001-1001', 'Admin user for coordination', 'Security Desk - +1-555-009-0000', 'Secure messaging')
 on conflict (id) do nothing;
 
-insert into providers (id, name, role, specialty, focus, accepts_new_clients, virtual)
+insert into providers (id, name, role, slug, specialty, focus, accepts_new_clients, virtual)
 values
-  ('b2a7ad2c-67c1-4fc4-9ec5-5c5992a1aaf1', 'Dr. Liana Rhodes', 'Therapist', 'CBT & Trauma', 'Trauma-informed care', true, true),
-  ('e6e33b30-e69a-49ec-94bb-5bdce6d37cd9', 'Dr. Mateo Chen', 'Psychiatrist', 'Mood & Anxiety', 'Holistic medication management', true, false),
-  ('0ae3adfd-0e5c-4b7f-8c59-5a56c1b49c83', 'Priya Narayan, LCSW', 'Therapist', 'Relationships', 'Couples & family systems', false, true)
+  ('b2a7ad2c-67c1-4fc4-9ec5-5c5992a1aaf1', 'Dr. Liana Rhodes', 'Therapist', 'dr-liana-rhodes', 'CBT & Trauma', 'Trauma-informed care', true, true),
+  ('e6e33b30-e69a-49ec-94bb-5bdce6d37cd9', 'Dr. Mateo Chen', 'Psychiatrist', 'dr-mateo-chen', 'Mood & Anxiety', 'Holistic medication management', true, false),
+  ('0ae3adfd-0e5c-4b7f-8c59-5a56c1b49c83', 'Priya Narayan, LCSW', 'Therapist', 'priya-narayan-lcsw', 'Relationships', 'Couples & family systems', false, true)
 on conflict (id) do nothing;
 
 insert into appointments (id, patient_id, provider_id, type, status, requested_time, scheduled_time, preferred_mode, notes)

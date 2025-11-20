@@ -17,6 +17,7 @@ export type Provider = {
   focus: string;
   accepts_new_clients: boolean;
   virtual: boolean;
+  slug?: string;
 };
 
 export type Appointment = {

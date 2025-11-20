@@ -1,24 +1,34 @@
-import { fetchAppointments, fetchProviders } from '@/lib/queries';
 import { updateAppointmentStatus } from '@/lib/actions';
+import { requireAdmin } from '@/lib/auth';
+import { fetchAdminAppointments, fetchProviders } from '@/lib/queries';
 import { Appointment, Provider } from '@/lib/types';
 
 export default async function AdminPage() {
-  const providers: Provider[] = await fetchProviders();
-  const appointments: Appointment[] = await fetchAppointments();
+  const { user } = await requireAdmin();
+  const [providers, appointments] = await Promise.all([fetchProviders(), fetchAdminAppointments()]);
 
   return (
-    <div className="container">
-      <div className="flex" style={{ justifyContent: 'space-between' }}>
-        <div>
-          <div className="badge">Admin coordination</div>
-          <h1 className="section-title" style={{ marginTop: '0.4rem' }}>Manage appointments</h1>
-          <p style={{ color: 'var(--muted)' }}>Confirm, reschedule, or cancel patient requests with quick actions.</p>
+    <div className="page-stack">
+      <section className="card">
+        <div className="badge">Admin coordination</div>
+        <div className="section-header">
+          <div>
+            <h1 className="section-title">Manage appointments</h1>
+            <p className="muted">Confirm, reschedule, or cancel patient requests with quick actions.</p>
+          </div>
+          <div className="pill soft">Signed in as {user.email}</div>
         </div>
-        <a href="/dashboard" className="btn secondary">Back to patients</a>
-      </div>
+      </section>
 
-      <section className="section card">
-        <h3 className="section-title">Schedule or update</h3>
+      <section className="card">
+        <div className="section-header">
+          <div>
+            <p className="eyebrow">Actions</p>
+            <h3 className="section-title">Schedule or update</h3>
+            <p className="muted">Server actions are gated by admin emails from environment variables.</p>
+          </div>
+          <div className="pill soft">{providers.length} providers</div>
+        </div>
         <form action={updateAppointmentStatus} className="grid" style={{ gap: '0.75rem' }}>
           <div className="responsive-row">
             <div>
@@ -43,7 +53,7 @@ export default async function AdminPage() {
             <div>
               <label htmlFor="provider_id">Assign provider</label>
               <select id="provider_id" name="provider_id" defaultValue={providers[0]?.id}>
-                {providers.map((provider) => (
+                {providers.map((provider: Provider) => (
                   <option key={provider.id} value={provider.id}>
                     {provider.name} · {provider.role}
                   </option>
@@ -55,10 +65,10 @@ export default async function AdminPage() {
         </form>
       </section>
 
-      <section className="section card">
-        <div className="flex" style={{ justifyContent: 'space-between' }}>
+      <section className="card">
+        <div className="section-header">
           <h3 className="section-title">Requests & schedule</h3>
-          <div className="badge">Auto-refresh on actions</div>
+          <div className="pill soft">Auto-refresh on actions</div>
         </div>
         <div className="table-wrapper">
           <table className="table">
@@ -75,7 +85,7 @@ export default async function AdminPage() {
               </tr>
             </thead>
             <tbody>
-              {appointments.map((appt) => (
+              {appointments.map((appt: Appointment) => (
                 <tr key={appt.id}>
                   <td><span className={`status ${appt.status}`}>{appt.status}</span></td>
                   <td>{appt.type}</td>
